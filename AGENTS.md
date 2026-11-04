@@ -4,8 +4,7 @@
 
 Before making any code or test edits, read `CODING_STANDARDS.md`. It holds the
 rules that apply to every edit. If this file and `CODING_STANDARDS.md` differ,
-follow the stricter rule. "Code comments state facts, never rationale or future
-phases" below overrides the general comment rule in `CODING_STANDARDS.md`.
+follow the stricter rule.
 
 This file states how to work here. For what the code does, read `docs/PRD.md`,
 `docs/adr/`, and `docs/Architecture.md`.
@@ -64,32 +63,18 @@ them.
 Tell the user which steps you did and which steps you skipped. Give the reason
 for each skipped step.
 
-## Code comments state facts, never rationale or future phases
+## Design docs and phase scope
 
-`docs/adr/` is the only place a design decision gets argued, and
-`implementation_plan_claude.md` is the only place a phase's scope gets
-argued. A code comment documents *what* the code does and *how to use it* —
-purpose, parameters, return values, usage notes, or a bare fact/invariant
-("Start returns error; Quiesce and Stop do not") — and must never restate
-*why* a design decision was made or note a phase's provisional/future state.
+`docs/adr/` holds the design docs of this repo. Each design decision and its
+reasons go in an ADR there. `implementation_plan_claude.md` holds the scope of
+each phase.
 
-**Never restate rationale.** No "because X", "so that Y", no em-dash
-justification, and no citing an ADR number or Architecture section as a
-justification device (those rot silently as sections get renumbered or
-decisions superseded). A bare `see docs/adr/...` pointer is fine only in an
-**internal** package's doc comment, since that package's only audience is
-contributors who can keep it current — it does not belong in a public
-package doc comment, and it never substitutes for restating *why*.
+**Never note a phase's state in a comment.** No "lands in a later phase". If
+the incompleteness is scoped work, that scope belongs in
+`implementation_plan_claude.md`, not in the comment.
 
-**Never note a phase's state.** No "lands in a later phase". If the
-incompleteness is scoped work, that scope belongs in
-`implementation_plan_claude.md`, not the comment.
-
-**A comment that fails is a planning gap.** If a comment fails the audience
-test in `CODING_STANDARDS.md` by explaining *why* or *what's next*, that is a
-planning gap, not a wording problem: flag it back to the user instead of
-writing it, and fix the real gap — update the implementation plan, or draft a
-new ADR if this phase settled a non-obvious decision nothing captures yet.
+**A comment that explains what comes next is a planning gap.** Tell the user,
+and offer to update the implementation plan. Do not write the comment.
 
 ## Testing
 
