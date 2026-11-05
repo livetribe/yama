@@ -268,15 +268,15 @@ Component errors are not returned to the lifecycle caller. Component identity, d
 
 Startup-failure cleanup does not change the public startup error. If startup fails, the same internal shutdown sequence (the quiesce pass, then teardown) runs over the successfully started components, and then `ErrStartFailed` is returned. Shutdown produces no error, so cleanup outcomes are observable through interceptors but never change the returned error.
 
-A `Lifecycle` is in one of three states, and `Start` and `Stop` are serialized against each other:
+Between calls, a `Lifecycle` is in one of three states. ADR-017 names two more for a call in progress. `Start` and `Stop` are serialized against each other:
 
 | State | `Start` | `Stop` |
 | --- | --- | --- |
 | Stopped — never started, or fully stopped | runs the levels | no-op |
 | Started | no-op, returns nil | runs both shutdown passes |
-| Spent — a level failed during a start | returns `ErrStartFailed` without re-running | no-op; cleanup already ran |
+| Unusable — a component's error wrapped the unusable marker | returns `ErrStartFailed` without re-running | no-op; cleanup already ran |
 
-A start becomes spent the moment any level fails, whether or not any component had come up first. One failure does *not* spend a lifecycle: the pre-flight check. `Start` observes the caller's context before running any level. An already-canceled or already-expired context returns `ErrStartFailed` having started and torn down nothing, leaving the lifecycle startable under a live context. Both operations are idempotent, so `Stop` may be called unconditionally after a failed `Start`. `Start` after a completed `Stop` runs the levels again. ADR-003 calls this the unpromised restart. ADR-006 records the reasoning.
+A level failure runs startup-failure cleanup over the levels the traversal reached and leaves the lifecycle stopped, startable again like a completed `Stop`. A lifecycle becomes unusable only when a component says so, by wrapping the unusable marker into the error it returns from its start or passes to the wind-down call (ADR-017). The pre-flight check tears down nothing: `Start` observes the caller's context before running any level, and an already-canceled or already-expired context returns `ErrStartFailed` having started nothing, leaving the lifecycle startable under a live context. Both operations are idempotent, so `Stop` may be called unconditionally after a failed `Start`. `Start` after a completed `Stop` runs the levels again. ADR-003 calls this the unpromised restart. ADR-006 records the reasoning.
 
 Shutdown runs the quiesce pass and the teardown pass in dependency order, to completion, returning nothing. The framework waits for each component rather than returning early, so a hung component stalls everything after it in the traversal until the orchestrator sends SIGKILL. This is an accepted consequence of never violating reverse-topological ordering.
 
@@ -635,7 +635,7 @@ Caller's start context already canceled or expired when `Start` is called:
 
 Caller's start context deadline exceeded mid-traversal:
 
-* handled as startup component failure, so the lifecycle is spent,
+* handled as startup component failure, so cleanup runs and the lifecycle is stopped,
 * exposed publicly as `ErrStartFailed`,
 * details available only through interceptors and observability.
 

@@ -47,6 +47,20 @@ in the same commit that introduces it.
   directive builds, or that a graph builds from a struct type that a closer
   directive marks. Yama wraps it in a `Stopper` that calls its `Close`. The wrapped
   component is lifecycle-capable. See ADR-016.
+- **WindDowner** — the value with a `WindDown` method that Yama injects
+  into a graph, and the interface that names it. `WindDown` tells the
+  lifecycle to stop and returns at once. See ADR-017.
+- **Listener** — a `WindDowner` registered on a lifecycle with
+  `AddListener`. The lifecycle calls it at the end of each shutdown, with
+  the kept error or nil. See ADR-017.
+- **Wind-down with an error** — a `WindDown` call with a non-nil error. A
+  **bare wind-down** is a `WindDown` call with a nil error. See ADR-017.
+- **ErrUnusable** — the error value that a component wraps into an error
+  that it returns from `Start` or passes to `WindDown`, to say that the
+  graph must not start again. See ADR-017.
+- **Unusable** — the lifecycle state after a shutdown in which an error
+  wrapped `ErrUnusable`. `Start` returns `ErrStartFailed`, and `Stop` does
+  nothing. See ADR-006 and ADR-017.
 - **Reached level** — a level that the startup traversal entered before it
   stopped. On a startup failure, the level that failed is reached, and the
   levels after it are unreached. See ADR-015.

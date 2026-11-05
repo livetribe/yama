@@ -75,7 +75,9 @@ var ErrStartFailed = errors.New("lifecycle start failed")
 nothing. There is no `ErrStopFailed`, no `ErrQuiesceFailed`, and no timeout-specific
 error.
 
-No additional lifecycle errors are exposed.
+No additional lifecycle errors are exposed. `ErrUnusable` (ADR-017) is not
+a lifecycle outcome. A component wraps it into an error that it gives the
+lifecycle, and the lifecycle never returns it.
 
 ## Startup Errors
 
@@ -198,12 +200,14 @@ Before it runs any level, `Start` observes the caller's context. A context alrea
 canceled or past its deadline returns `ErrStartFailed` having started and torn
 down nothing.
 
-That pre-flight rejection is the only failure that leaves a lifecycle
-re-startable. Any failure once the levels are running has already run
-startup-failure cleanup over everything the traversal reached. The lifecycle is
-therefore spent. This holds even when the failing level was the first and no
-component came up, because the cleanup pass ran either way. Re-running such a
-start would be starting on top of a torn-down graph.
+Any failure once the levels are running has already run startup-failure
+cleanup over everything the traversal reached. This holds even when the
+failing level was the first and no component came up, because the cleanup
+pass ran either way. The lifecycle is then stopped, as it is after a
+completed `Stop`, and a later `Start` runs the levels again. The lifecycle
+is unusable only when the failing component's error wraps `ErrUnusable`
+(ADR-017). The component says so when a second start must not run on the
+state that the failure left behind.
 
 A `Lifecycle` is therefore in one of three states. `Start` and `Stop` are
 serialized against each other. A `Stop` issued while a `Start` is running
@@ -213,14 +217,14 @@ waits for that `Start` to finish rather than interleaving with it.
 | --- | --- | --- |
 | Stopped — never started, or fully stopped | runs the levels | no-op |
 | Started | no-op, returns nil | runs both shutdown passes |
-| Spent — a level failed during a start | returns `ErrStartFailed` without re-running | no-op; cleanup already ran |
+| Unusable — a component's error wrapped `ErrUnusable` (ADR-017) | returns `ErrStartFailed` without re-running | no-op; cleanup already ran |
 
 Both operations are idempotent in the same sense. A second call in a state
-where the work is already done or already spent does that work no second time.
-It reports the same outcome as the first call. This is what lets `Stop` be
-called unconditionally after a failed `Start`. The caller is not required to
-know whether startup-failure cleanup already ran. *Startup Failure Cleanup*
-above depends on this.
+where the work is already done, or in the unusable state, does that work
+no second time. It reports the same outcome as the first call. This is what
+lets `Stop` be called unconditionally after a failed `Start`. The caller is
+not required to know whether startup-failure cleanup already ran. *Startup
+Failure Cleanup* above depends on this.
 
 `Start` after a completed `Stop` runs the levels again. This is the restart
 behavior that ADR-003's Non-Goals describes: permitted, unpromised, and the

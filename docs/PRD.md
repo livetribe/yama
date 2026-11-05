@@ -365,11 +365,13 @@ framework shall remain agnostic to any specific observability tool.
 
 The framework shall expose a single lifecycle-level error, `ErrStartFailed`.
 `Start` is the only lifecycle operation that returns an error. `Stop` returns
-nothing.
+nothing. `ErrUnusable` is a marker that a component wraps into an error it
+gives the framework, and the framework never returns it.
 
 The framework shall not expose:
 
-* Component errors.
+* Component errors, except the error that a component passes to `WindDown`,
+  which the framework delivers unchanged to the listeners.
 * Component identity.
 * Component diagnostics.
 * Error aggregation structures.
@@ -418,11 +420,31 @@ semantics.
 
 The framework shall provide a helper that runs a lifecycle until it receives an
 operating-system signal. The helper starts the lifecycle. It then blocks until
-one of a caller-specified set of signals arrives. It then shuts the lifecycle
-down.
+one of a caller-specified set of signals arrives, or until a component winds
+the lifecycle down. It then shuts the lifecycle down. When a component wound
+the lifecycle down with an error, the helper returns that error.
 
 When the caller specifies no signals, the helper shall run until it receives an
 interrupt or termination signal.
+
+---
+
+## 6.13 Component-Initiated Shutdown
+
+The framework shall let a graph component shut the lifecycle down. The
+component asks for a value from the framework through an ordinary provider
+parameter. It calls that value with an error, or with nil. The call returns at
+once. The framework then runs the shutdown sequence of section 6.4.
+
+The framework shall let the application register a listener on the lifecycle.
+The framework calls each listener at the end of each shutdown. The argument is
+the error that began the shutdown, or nil.
+
+A component shall be able to mark the graph as unusable. It wraps `ErrUnusable`
+into the error that it returns from `Start`, or into the error that it passes
+to the shutdown call. After such a shutdown, `Start` fails and `Stop` does
+nothing. Any other error leaves the lifecycle stopped after the shutdown, and
+a later `Start` runs the levels again.
 
 ---
 
@@ -469,7 +491,7 @@ The project is considered successful when:
 7. Generated code remains readable.
 8. Generated code remains debuggable.
 9. Interceptors provide lifecycle extensibility.
-10. The public API stays minimal: the capability and interceptor interfaces, the `Lifecycle` type, `ErrStartFailed`, the `FromContext` accessor, the `Option` type with its `WithBeginComponents`, `WithEndComponents`, and `WithInterceptors` constructors, and `RunUntilSignal`.
+10. The public API stays minimal: the capability and interceptor interfaces, the `Lifecycle` and `LifecycleHandle` types, the `WindDowner` interface with its `WindDownerFn` adapter, `ErrStartFailed`, `ErrUnusable`, the `FromContext` accessor, the `Option` type with its `WithBeginComponents`, `WithEndComponents`, and `WithInterceptors` constructors, and `RunUntilSignal`.
 
 ---
 
