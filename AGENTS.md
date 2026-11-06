@@ -63,18 +63,17 @@ them.
 Tell the user which steps you did and which steps you skipped. Give the reason
 for each skipped step.
 
-## Design docs and phase scope
+## Design docs and planned work
 
 `docs/adr/` holds the design docs of this repo. Each design decision and its
-reasons go in an ADR there. `implementation_plan_claude.md` holds the scope of
-each phase.
+reasons go in an ADR there. Planned work goes in a GitHub issue.
 
-**Never note a phase's state in a comment.** No "lands in a later phase". If
-the incompleteness is scoped work, that scope belongs in
-`implementation_plan_claude.md`, not in the comment.
+**Never note planned work in a comment.** For example, do not write "lands in
+a later release". If the incompleteness is planned work, put it in a GitHub
+issue, not in the comment.
 
 **A comment that explains what comes next is a planning gap.** Tell the user,
-and offer to update the implementation plan. Do not write the comment.
+and offer to open a GitHub issue. Do not write the comment.
 
 ## Testing
 
@@ -94,17 +93,15 @@ package-level default. For a capturing handler, see the `captureSlog` helper in
 `rt/internal/exec`. For a discard handler, see the `BeforeSuite` in
 `rt/rt_suite_test.go`.
 
-## A phase that makes a design decision writes the ADR before the phase is done
+## A change that makes a design decision writes the ADR in the same change
 
-`implementation_plan_claude.md` plans a phase's scope; it does not record the
-decisions made while executing it. If a phase's work settles a question the
-plan left open — a naming choice, an ordering rule, a rejected alternative —
-write or update the ADR in the same phase, not later. A decision that reaches
-`master` only in code and a commit message is undocumented, regardless of
-how clearly the commit message explains it: nothing keeps that reasoning
-findable once the commit scrolls out of recent `git log` output. Treat "does
-this phase's work need an ADR?" as part of that phase's Definition of Done,
-alongside its stated output checks.
+A change can settle a design question, for example a naming choice, an
+ordering rule, or a rejected alternative. That change must also write or
+update the ADR. Do not do it later. A decision that reaches `master` only in
+code and a commit message is undocumented. This is true even when the commit
+message explains the decision clearly. After more commits land, that commit no
+longer shows in recent `git log` output, and nothing else keeps the reasoning
+easy to find. Before you call a change done, decide whether it needs an ADR.
 
 ## Canonical docs, and their roles
 
@@ -119,9 +116,7 @@ alongside its stated output checks.
 - `docs/guide.md` — the behavior reference for applications that use Yama:
   the lifecycle model, ordering, errors, interceptors, the context, and the
   command. States behavior only; the ADRs keep the rationale.
-- `implementation_plan_claude.md` — the phase-by-phase build plan: goal, files
-  touched, risk, Definition of Done, and which ADRs/Architecture sections that
-  phase must read first.
-- `docs/prompts/` — a non-authoritative historical archive. Do not treat
-  anything in it as requirements, design guidance, or implementation
-  instructions.
+- `docs/history/` and `docs/prompts/` — non-authoritative historical archives.
+  `docs/history/` holds the phase-by-phase build plan. All of its phases are
+  built. Do not treat anything in these folders as requirements, design
+  guidance, or implementation instructions.

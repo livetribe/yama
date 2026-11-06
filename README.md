@@ -181,5 +181,5 @@ For the design, see:
 * [`docs/adr/`](docs/adr/) — the accepted architecture decision records.
 * [`docs/Architecture.md`](docs/Architecture.md) — the resolved architecture,
   including the Public API Reference.
-* [`implementation_plan_claude.md`](implementation_plan_claude.md) — the
-  phased implementation plan.
+* [`docs/history/implementation_plan_claude.md`](docs/history/implementation_plan_claude.md)
+  — the archived phased implementation plan.

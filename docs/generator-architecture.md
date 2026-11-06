@@ -1680,8 +1680,8 @@ names, so `testdata/capabilities`, `testdata/cleanup`, `testdata/noyama`, `testd
   Google Wire's own behavior.
 - A malformed stub in one package no longer stops the run.
 - A read-only package **directory** now fails that package. `Prepare` renames a file inside the
-  directory, and a rename needs directory permission. `implementation_plan_claude.md`, line 1000,
-  records the opposite, and someone must correct it.
+  directory, and a rename needs directory permission. `docs/history/implementation_plan_claude.md`,
+  line 1000, records the opposite, and someone must correct it.
 - A package pattern that produces a load with no reported error, and no package carrying Go files, now
   fails with `ErrNoPackages` and a nonzero exit. Today that case returns `nil, nil`, and the run exits
   0. A pattern that makes the load report an error already fails today, and
@@ -1706,8 +1706,8 @@ names, so `testdata/capabilities`, `testdata/cleanup`, `testdata/noyama`, `testd
   pattern resolution and no step for setting a file aside. §14, lines 380-385, states that a run moves
   the committed file aside and puts it back afterward. That is now true for a package that fails, and
   for a package that Google Wire rejects, and for no other package.
-- `implementation_plan_claude.md`, lines 971-978, record that a staged write was built and then
-  removed. That record stays accurate. Line 1000 does not.
+- `docs/history/implementation_plan_claude.md`, lines 971-978, record that a staged write was built
+  and then removed. That record stays accurate. Line 1000 does not.
 - `internal/generator/doc.go` describes the pipeline as one package's behavior. Seven package doc
   comments replace it.
 - `docs/adr/glossary.md` gains **target package**, **work item**, and **set aside**, in the same commit.
