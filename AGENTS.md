@@ -65,8 +65,9 @@ for each skipped step.
 
 ## Design docs and planned work
 
-`docs/adr/` holds the design docs of this repo. Each design decision and its
-reasons go in an ADR there. Planned work goes in a GitHub issue.
+`docs/adr/` holds the design docs of this repo. Each significant architectural
+decision and its reasons go in an ADR there. A local choice, such as which data
+structure to use, does not need an ADR. Planned work goes in a GitHub issue.
 
 **Never note planned work in a comment.** For example, do not write "lands in
 a later release". If the incompleteness is planned work, put it in a GitHub
