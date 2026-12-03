@@ -1652,8 +1652,8 @@ This condition needs no permission change. It therefore needs no check on the ef
 needs no skip for one operating system. A permission-based condition would need both. Changing a
 directory's mode does not refuse a rename for a process that runs as root, and on Windows the
 read-only attribute on a directory does not refuse a rename of the entries inside it. The CI matrix
-runs `ubuntu-latest`, `macos-latest` and `windows-latest`, so a condition that fails on one of the
-three would pass without asserting anything.
+runs `ubuntu-latest` and `windows-latest`, so a condition that fails on one of the
+two would pass without asserting anything.
 
 The occupied-backup condition is also a state a real tree can hold, so the fixture describes something
 that can happen rather than something a test arranged.
