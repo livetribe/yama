@@ -18,7 +18,9 @@ updates:
           - "patch"
 
   - package-ecosystem: "gomod"
-    directory: "/"
+    directories:
+      - "/"
+      - "/examples/hello"
     schedule:
       interval: "monthly"
     groups:
